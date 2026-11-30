@@ -340,7 +340,7 @@ const SalesPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 w-full min-w-0">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -369,9 +369,9 @@ const SalesPage: React.FC = () => {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 2xl:gap-8 items-start">
         {/* Product Catalog */}
-        <div className="lg:col-span-2 space-y-4">
+        <div className="xl:col-span-2 min-w-0 space-y-4">
           <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
             <div className="relative">
               <i className="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
@@ -400,7 +400,7 @@ const SalesPage: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-4 2xl:gap-5">
                 {filteredProducts.map(product => (
                   <button
                     key={product.id}
@@ -439,7 +439,7 @@ const SalesPage: React.FC = () => {
         </div>
 
         {/* Cart / Order Sidebar */}
-        <div className="space-y-4">
+        <div className="space-y-4 min-w-0">
           {/* Client Selection */}
           <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
             <h3 className="text-sm font-bold text-slate-800 mb-3">
@@ -503,7 +503,7 @@ const SalesPage: React.FC = () => {
                 <p className="text-xs text-slate-400 mt-1">Adicione produtos para iniciar</p>
               </div>
             ) : (
-              <div className="space-y-2 max-h-60 overflow-y-auto">
+              <div className="space-y-2 max-h-80 overflow-y-auto">
                 {cart.map(item => (
                   <div key={item.id} className="flex items-center gap-3 p-2 rounded-xl bg-slate-50">
                     {item.image ? (
@@ -641,8 +641,8 @@ const SalesPage: React.FC = () => {
         </div>
       </div>
     {receipt && (
-      <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4'>
-        <div className='w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl'>
+      <div className='fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-3 sm:p-4'>
+        <div className='my-auto w-full max-w-lg rounded-2xl bg-white p-4 sm:p-6 shadow-2xl'>
           <div className='mb-5 text-center'>
             <div className='mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-green-100 text-green-600 text-2xl'><i className='fas fa-check'></i></div>
             <h2 className='text-2xl font-bold text-slate-800'>{receipt.preview ? 'Prévia do comprovante' : 'Venda finalizada!'}</h2>
@@ -673,6 +673,7 @@ const SalesPage: React.FC = () => {
 };
 
 export default SalesPage;
+
 
 
 

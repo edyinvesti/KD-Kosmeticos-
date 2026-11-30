@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
 import { getFinancials, createFinancialRecord, deleteFinancialRecord } from '../src/services/api';
 import { ExpenseCategory, TransactionType } from '../src/services/store';
@@ -350,7 +350,7 @@ const ExpensesPage: React.FC = () => {
                     </span>
                   </td>
                   <td className={`px-5 py-3 text-right font-bold ${t.type === 'receita' ? 'text-emerald-600' : 'text-red-500'}`}>
-                    {t.type === 'receita' ? '+' : 'â'} R$ {t.amount.toFixed(2)}
+                    {t.type === 'receita' ? '+' : '-'} R$ {t.amount.toFixed(2)}
                   </td>
                   <td className="px-5 py-3 text-center">
                     <button onClick={() => deleteTransaction(t.id)} className="text-slate-400 hover:text-red-500 transition-colors">
@@ -368,4 +368,6 @@ const ExpensesPage: React.FC = () => {
 };
 
 export default ExpensesPage;
+
+
 

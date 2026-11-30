@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { getProducts, getClients, getSales, getSaleItems, getFinancials } from '../src/services/api';
@@ -122,22 +122,22 @@ const DashboardPage: React.FC = () => {
   const paymentLabel: Record<string, string> = { pix: 'PIX', semanal: 'Semanal', mensal: 'Mensal' };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 w-full min-w-0">
       <div>
         <h1 className="text-3xl font-bold text-slate-800">Painel</h1>
-        <p className="text-slate-500 mt-1">Visão geral da KD Kosméticos</p>
+        <p className="text-slate-500 mt-1">Visão geral da KD Cosméticos</p>
       </div>
 
       {/* Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6 2xl:gap-8">
         {metrics.map((m, i) => (
           <MetricCard key={i} {...m} />
         ))}
       </div>
 
       {/* Charts Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 2xl:gap-8">
+        <div className="xl:col-span-2 min-w-0 bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
           <div className="flex items-center justify-between mb-6">
             <div>
               <h2 className="text-lg font-bold text-slate-800">Receita vs Despesas</h2>
@@ -148,7 +148,7 @@ const DashboardPage: React.FC = () => {
               <span className="flex items-center gap-1"><span className="w-3 h-3 rounded-full bg-slate-300 inline-block"></span> Despesas</span>
             </div>
           </div>
-          <ResponsiveContainer width="100%" height={280}>
+          <ResponsiveContainer width="100%" height={320}>
             <AreaChart data={chartData}>
               <defs>
                 <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
@@ -166,7 +166,7 @@ const DashboardPage: React.FC = () => {
           </ResponsiveContainer>
         </div>
 
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex flex-col justify-between">
+        <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex flex-col justify-between min-w-0">
           <h2 className="text-lg font-bold text-slate-800 mb-4">Resumo Financeiro</h2>
           <div className="space-y-5 flex-1">
             <div>
@@ -192,7 +192,7 @@ const DashboardPage: React.FC = () => {
       </div>
 
       {/* Bottom Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 2xl:gap-8">
         {/* Recent Orders */}
         <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
           <div className="flex items-center justify-between mb-4">
@@ -293,4 +293,5 @@ const DashboardPage: React.FC = () => {
 };
 
 export default DashboardPage;
+
 
