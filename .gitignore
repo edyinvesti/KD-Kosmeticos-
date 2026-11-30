@@ -1,0 +1,65 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.env.local
+
+# Arquivos com variaveis de ambiente
+.env*
+!.env.example
+
+# Bancos de dados e arquivos privados
+*.db
+*.sqlite
+*.sqlite3
+*.pem
+*.key
+
+# Backups e copias antigas
+*.bak
+*.backup
+*.backup-*
+*.backup.*
+*.before-*
+
+# Dados privados de clientes
+/data/
+
+# Scripts locais de auditoria e testes
+audit-*.ts
+check-*.ts
+cleanup-*.ts
+create-*.ts
+count-data.ts
+import-clients.ts
+init-db.ts
+integrity-readonly.ts
+list-tables.ts
+migrate-*.ts
+read-excel.ts
+sales-readonly.ts
+seed-*.ts
+show-*.ts
+temp_test_turso.ts
+test-insert*.ts
+update-clients-schema.sql
