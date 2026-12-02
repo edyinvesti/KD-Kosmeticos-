@@ -30,21 +30,35 @@ const SalesPage: React.FC = () => {
   const signatureCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const isDrawingRef = useRef(false);
 
+  const normalizeProducts = (productRows: any[]) =>
+    productRows.map(p => ({
+      ...p,
+      id: Number(p.id),
+      name: String(p.name ?? ''),
+      category: String(p.category ?? 'Outros'),
+      salePrice: Number(p.sale_price ?? p.price ?? 0),
+      costPrice: Number(p.cost_price ?? 0),
+      stock: Number(p.stock ?? 0),
+      image: p.image ?? undefined,
+    }));
+
+  const refreshProducts = async () => {
+    const productRows = await getProducts(500);
+    const normalizedProducts = normalizeProducts(productRows as any[]);
+    setProducts(normalizedProducts);
+    try {
+      await cacheProducts(normalizedProducts);
+    } catch (cacheError) {
+      console.warn('Erro ao salvar cache local:', cacheError);
+    }
+  };
+
   useEffect(() => {
     const loadData = async () => {
       try {
         const [productRows, clientRows] = await Promise.all([getProducts(500), getClients(500)]);
 
-        const normalizedProducts = (productRows as any[]).map(p => ({
-          ...p,
-          id: Number(p.id),
-          name: String(p.name ?? ''),
-          category: String(p.category ?? 'Outros'),
-          salePrice: Number(p.sale_price ?? p.price ?? 0),
-          costPrice: Number(p.cost_price ?? 0),
-          stock: Number(p.stock ?? 0),
-          image: p.image ?? undefined,
-        }));
+        const normalizedProducts = normalizeProducts(productRows as any[]);
 
         const normalizedClients = (clientRows as any[]).map(c => ({
           ...c,
@@ -318,6 +332,14 @@ const SalesPage: React.FC = () => {
         payment_method: paymentMethod,
       });
 
+      setProducts(prev =>
+        prev.map(product => {
+          const sold = saleItems.find(item => Number(item.id) === Number(product.id));
+          if (!sold) return product;
+          return { ...product, stock: Math.max(0, Number(product.stock) - sold.quantity) };
+        })
+      );
+
       setReceipt({
         id: savedSale?.id ?? 'OK',
         client: saleClient,
@@ -331,8 +353,14 @@ const SalesPage: React.FC = () => {
         preview: false,
       });
       clearCart();
-      setStatus('Venda finalizada com sucesso! Estoque e finanças atualizados.');
+      setStatus('Venda concluída! Venda registrada com sucesso. Estoque atualizado e lançamento financeiro realizado.');
       setTimeout(() => setStatus(null), 4000);
+
+      try {
+        await refreshProducts();
+      } catch (refreshError) {
+        console.warn('Erro ao recarregar produtos após a venda:', refreshError);
+      }
     } catch (error) {
       console.error('Erro ao finalizar venda:', error);
       setStatus(error instanceof Error ? error.message : 'Erro ao finalizar venda.');
@@ -363,11 +391,7 @@ const SalesPage: React.FC = () => {
         </div>
       </div>
 
-      {status && (
-        <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl text-sm font-medium flex items-center gap-2">
-          <i className="fas fa-check-circle"></i>{status}
-        </div>
-      )}
+      {status && (<div className={`border px-4 py-3 rounded-xl text-sm font-medium flex items-center gap-2 ${status.toLowerCase().includes("erro") || status.toLowerCase().includes("não foi possível") ? "bg-red-50 border-red-200 text-red-700" : status.toLowerCase().includes("estoque insuficiente") || status.toLowerCase().includes("selecione um cliente") || status.toLowerCase().includes("nenhum produto") ? "bg-amber-50 border-amber-200 text-amber-700" : status.toLowerCase().includes("sucesso") || status.toLowerCase().includes("concluída") ? "bg-emerald-50 border-emerald-200 text-emerald-700" : "bg-blue-50 border-blue-200 text-blue-700"}`}><i className={`fas ${status.toLowerCase().includes("erro") || status.toLowerCase().includes("não foi possível") ? "fa-times-circle" : status.toLowerCase().includes("estoque insuficiente") || status.toLowerCase().includes("selecione um cliente") || status.toLowerCase().includes("nenhum produto") ? "fa-exclamation-triangle" : status.toLowerCase().includes("sucesso") || status.toLowerCase().includes("concluída") ? "fa-check-circle" : "fa-info-circle"}`}></i>{status}</div>)}
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 2xl:gap-8 items-start">
         {/* Product Catalog */}
@@ -673,6 +697,7 @@ const SalesPage: React.FC = () => {
 };
 
 export default SalesPage;
+
 
 
 

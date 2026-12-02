@@ -10,6 +10,8 @@ import AnalyticsPage from './pages/AnalyticsPage';
 import SettingsPage from './pages/SettingsPage';
 import AICopilot from './components/AICopilot';
 import { getOrders, getCustomers, getProducts } from './src/services/store';
+import { getStoreSettings } from './src/services/api';
+import AuthGate from './src/components/AuthGate';
 
 const SidebarLink: React.FC<{
   to: string;
@@ -38,15 +40,17 @@ const SidebarLink: React.FC<{
 const AppContent: React.FC = () => {
   const [isSidebarOpen, setSidebarOpen] = useState(true);
   const [themeColor, setThemeColor] = useState(localStorage.getItem('kd_theme_color') || '#db2777');
-  const [storeName, setStoreName] = useState(localStorage.getItem('kd_store_name') || 'KD Kosméticos');
+  const [storeName, setStoreName] = useState(localStorage.getItem('kd_store_name') || 'KD Cosméticos');
   const [ownerName, setOwnerName] = useState(localStorage.getItem('kd_owner_name') || 'Vendedor');
   const [ownerPhoto, setOwnerPhoto] = useState(localStorage.getItem('kd_owner_photo') || '');
   const [globalSearch, setGlobalSearch] = useState('');
   const navigate = useNavigate();
 
   useEffect(() => {
+    let active = true;
+    getStoreSettings().then((settings) => { if (!active || !settings || !(settings.store_name || settings.owner_name || settings.owner_photo || settings.phone || settings.address)) return; setStoreName(settings.store_name || "KD Cosméticos"); setOwnerName(settings.owner_name || "Vendedor"); setOwnerPhoto(settings.owner_photo || ""); if (settings.theme_color) setThemeColor(settings.theme_color); }).catch((error) => console.error("Erro ao carregar perfil do Turso:", error));
     const syncProfile = () => {
-      setStoreName(localStorage.getItem('kd_store_name') || 'KD Kosméticos');
+      setStoreName(localStorage.getItem('kd_store_name') || 'KD Cosméticos');
       setOwnerName(localStorage.getItem('kd_owner_name') || 'Vendedor');
       setOwnerPhoto(localStorage.getItem('kd_owner_photo') || '');
     };
@@ -117,9 +121,6 @@ const AppContent: React.FC = () => {
       >
         <div className="p-4 flex flex-col gap-3">
           <div className={`flex items-center ${isSidebarOpen ? 'gap-3' : 'justify-center'}`}>
-            <div className="w-8 h-8 bg-pink-600 rounded-lg flex items-center justify-center text-white shrink-0">
-              <i className="fas fa-sparkles"></i>
-            </div>
 
             {isSidebarOpen && (
               <span className="text-xl font-bold tracking-tight text-slate-800 truncate">
@@ -206,7 +207,7 @@ const AppContent: React.FC = () => {
                 <div className="flex flex-col items-center justify-center min-h-[60vh] text-slate-500">
                   <i className="fas fa-tools text-6xl mb-4 text-slate-200"></i>
                   <h2 className="text-2xl font-bold text-slate-800">Seção em Construção</h2>
-                  <p className="mt-2">Estamos construindo algo incrível para a KD Kosméticos!</p>
+                  <p className="mt-2">Estamos construindo algo incrível para a KD Cosméticos!</p>
                   <NavLink to="/" className="mt-6 px-6 py-2 bg-pink-600 text-white rounded-lg hover:bg-pink-700">
                     Voltar ao Painel
                   </NavLink>
@@ -225,9 +226,16 @@ const AppContent: React.FC = () => {
 const App: React.FC = () => {
   return (
     <HashRouter>
-      <AppContent />
+      <AuthGate>
+        <AppContent />
+      </AuthGate>
     </HashRouter>
   );
 };
 
 export default App;
+
+
+
+
+

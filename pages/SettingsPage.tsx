@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { notifyStoreUpdated } from '../src/services/store';
+import { getStoreSettings, saveStoreSettings } from '../src/services/api';
 
 type SettingsProps = {
   onThemeChange: (color: string) => void;
@@ -18,12 +19,26 @@ const PRESET_COLORS = [
 ];
 
 const SettingsPage: React.FC<SettingsProps> = ({ onThemeChange, currentTheme }) => {
-  const [storeName, setStoreName] = useState(localStorage.getItem('kd_store_name') || 'KD Kosméticos');
+  const [storeName, setStoreName] = useState(localStorage.getItem('kd_store_name') || 'KD Cosméticos');
   const [ownerName, setOwnerName] = useState(localStorage.getItem('kd_owner_name') || '');
   const [ownerPhoto, setOwnerPhoto] = useState(localStorage.getItem('kd_owner_photo') || '');
   const [phone, setPhone] = useState(localStorage.getItem('kd_phone') || '');
   const [address, setAddress] = useState(localStorage.getItem('kd_address') || '');
   const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    getStoreSettings().then((settings) => {
+      if (!active || !settings) return;
+      setStoreName(settings.store_name || "");
+      setOwnerName(settings.owner_name || "");
+      setOwnerPhoto(settings.owner_photo || "");
+      setPhone(settings.phone || "");
+      setAddress(settings.address || "");
+      if (settings.theme_color) onThemeChange(settings.theme_color);
+    }).catch((error) => console.error("Erro ao carregar configurações:", error));
+    return () => { active = false; };
+  }, [onThemeChange]);
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -49,15 +64,21 @@ const SettingsPage: React.FC<SettingsProps> = ({ onThemeChange, currentTheme }) 
     reader.readAsDataURL(file);
   };
 
-  const handleSaveProfile = () => {
-    localStorage.setItem('kd_store_name', storeName);
-    localStorage.setItem('kd_owner_name', ownerName);
-    localStorage.setItem('kd_owner_photo', ownerPhoto);
-    localStorage.setItem('kd_phone', phone);
-    localStorage.setItem('kd_address', address);
-    notifyStoreUpdated();
-    setSaved(true);
-    setTimeout(() => setSaved(false), 3000);
+  const handleSaveProfile = async () => {
+    try {
+      await saveStoreSettings({ store_name: storeName, owner_name: ownerName, owner_photo: ownerPhoto, phone, address, theme_color: currentTheme });
+      localStorage.setItem('kd_store_name', storeName);
+      localStorage.setItem('kd_owner_name', ownerName);
+      localStorage.setItem('kd_owner_photo', ownerPhoto);
+      localStorage.setItem('kd_phone', phone);
+      localStorage.setItem('kd_address', address);
+      notifyStoreUpdated();
+      setSaved(true);
+      setTimeout(() => setSaved(false), 3000);
+    } catch (error) {
+      console.error('Erro ao salvar configurações no Turso:', error);
+      alert('Não foi possível salvar no banco de dados. Verifique a conexão e tente novamente.');
+    }
   };
 
   return (
@@ -237,7 +258,7 @@ const SettingsPage: React.FC<SettingsProps> = ({ onThemeChange, currentTheme }) 
         <div className="mt-3 space-y-2 text-sm text-slate-600">
           <div className="flex justify-between py-2 border-b border-slate-50">
             <span>Sistema</span>
-            <span className="font-semibold text-slate-800">KD Kosméticos — Gestão e PDV</span>
+            <span className="font-semibold text-slate-800">KD Cosméticos â€” Gestão e PDV</span>
           </div>
           <div className="flex justify-between py-2 border-b border-slate-50">
             <span>Versão</span>
@@ -254,3 +275,7 @@ const SettingsPage: React.FC<SettingsProps> = ({ onThemeChange, currentTheme }) 
 };
 
 export default SettingsPage;
+
+
+
+

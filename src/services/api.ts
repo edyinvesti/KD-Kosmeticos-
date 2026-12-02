@@ -1,4 +1,4 @@
-
+﻿
 
 
 
@@ -113,7 +113,7 @@ export async function updateClient(
 
 
 
-import { db } from "../../db.ts";
+import { db } from "./db-client";
 
 // =====================================================
 // PRODUTOS
@@ -192,7 +192,7 @@ export async function updateProduct(
 
   const setClauses = entries.map(([key]) => `${key} = ?`);
 
-  // Tipagem compatível com @libsql/client
+  // Tipagem compatÃ­vel com @libsql/client
   const values: any[] = entries.map(([, value]) => value);
 
   values.push(id);
@@ -382,7 +382,7 @@ export async function createSale({
     const productRow = product.rows[0];
 
     if (!productRow) {
-      throw new Error(`Produto ${item.product_id} não encontrado.`);
+      throw new Error(`Produto ${item.product_id} nÃ£o encontrado.`);
     }
 
     if (Number(productRow.stock) < Number(item.quantity)) {
@@ -493,7 +493,7 @@ export async function createSale({
 }
 
 // =====================================================
-// FINANÇAS
+// FINANÃ‡AS
 // =====================================================
 
 export async function getFinancials(limit = 100) {
@@ -531,7 +531,7 @@ export async function createFinancialRecord({
 }
 
 // =====================================================
-// UTILITÁRIO
+// UTILITÃRIO
 // =====================================================
 
 export function toTursoDate(date: Date) {
@@ -665,4 +665,35 @@ export async function deleteClientContact(contactId: number) {
   });
 }
 
+
+
+export type StoreSettings = {
+  store_name: string;
+  owner_name: string;
+  owner_photo: string;
+  phone: string;
+  address: string;
+  theme_color: string;
+};
+
+export async function getStoreSettings(): Promise<StoreSettings | null> {
+  const rs = await db.execute("SELECT store_name, owner_name, owner_photo, phone, address, theme_color FROM store_settings WHERE id = 1");
+  const row = rs.rows[0];
+  if (!row) return null;
+  return {
+    store_name: String(row.store_name ?? ""),
+    owner_name: String(row.owner_name ?? ""),
+    owner_photo: String(row.owner_photo ?? ""),
+    phone: String(row.phone ?? ""),
+    address: String(row.address ?? ""),
+    theme_color: String(row.theme_color ?? "#db2777"),
+  };
+}
+
+export async function saveStoreSettings(data: StoreSettings): Promise<void> {
+  await db.execute({
+    sql: "INSERT INTO store_settings (id, store_name, owner_name, owner_photo, phone, address, theme_color, updated_at) VALUES (1, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP) ON CONFLICT(id) DO UPDATE SET store_name = excluded.store_name, owner_name = excluded.owner_name, owner_photo = excluded.owner_photo, phone = excluded.phone, address = excluded.address, theme_color = excluded.theme_color, updated_at = CURRENT_TIMESTAMP",
+    args: [data.store_name, data.owner_name, data.owner_photo, data.phone, data.address, data.theme_color],
+  });
+}
 
