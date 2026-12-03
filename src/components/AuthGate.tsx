@@ -4,7 +4,7 @@ type Props = { children: ReactNode };
 
 export default function AuthGate({ children }: Props) {
   const [status, setStatus] = useState<"checking" | "login" | "authenticated">("checking");
-  const [username, setUsername] = useState("vendedor");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);

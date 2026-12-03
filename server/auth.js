@@ -47,6 +47,15 @@ export function verifySession(req, secret) {
   }
 }
 
-export function sessionCookie(value, maxAge = 43200) {
-  return `${COOKIE_NAME}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
+export function isHttpsRequest(req) {
+  const forwardedProto = req?.headers?.["x-forwarded-proto"];
+  if (typeof forwardedProto === "string") {
+    return forwardedProto.split(",")[0].trim().toLowerCase() === "https";
+  }
+  return Boolean(req?.socket?.encrypted);
+}
+
+export function sessionCookie(value, maxAge = 43200, isSecure = true) {
+  const secureFlag = isSecure ? "; Secure" : "";
+  return `${COOKIE_NAME}=${value}; Path=/; HttpOnly${secureFlag}; SameSite=Strict; Max-Age=${maxAge}`;
 }
