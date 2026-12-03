@@ -64,3 +64,7 @@ show-*.ts
 temp_test_turso.ts
 test-insert*.ts
 update-clients-schema.sql
+.vercel
+backup-codificacao-20261202-221803/
+listar-tabelas.mjs
+teste-banco.mjs

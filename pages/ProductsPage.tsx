@@ -299,13 +299,11 @@ const ProductsPage: React.FC = () => {
   });
 
   // =====================================================
-  const visibleProducts = activeTab === 'estoque'
-    ? [...filtered].sort((a, b) => {
-        const byName = a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base' });
-        if (byName !== 0) return byName;
-        return (a.sku ?? '').localeCompare(b.sku ?? '', 'pt-BR', { numeric: true, sensitivity: 'base' });
-      })
-    : filtered;
+  const visibleProducts = [...filtered].sort((a, b) => {
+    const byName = a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base' });
+    if (byName !== 0) return byName;
+    return (a.sku ?? '').localeCompare(b.sku ?? '', 'pt-BR', { numeric: true, sensitivity: 'base' });
+  });
 
   // RESUMOS
   // =====================================================

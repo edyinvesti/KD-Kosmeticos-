@@ -19,6 +19,7 @@ function createApiMiddleware() {
       '/api/auth/login': path.resolve(root, 'api', 'auth', 'login.js'),
       '/api/auth/logout': path.resolve(root, 'api', 'auth', 'logout.js'),
       '/api/auth/me': path.resolve(root, 'api', 'auth', 'me.js'),
+      '/api/chat': path.resolve(root, 'api', 'chat.js'),
     };
 
     const file = routes[pathname];
@@ -26,7 +27,7 @@ function createApiMiddleware() {
     if (!file) {
       res.statusCode = 404;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      res.end(JSON.stringify({ error: 'Rota da API não encontrada.' }));
+      res.end(JSON.stringify({ error: 'Rota da API nÃ£o encontrada.' }));
       return;
     }
 
@@ -45,7 +46,7 @@ function createApiMiddleware() {
         } catch {
           res.statusCode = 400;
           res.setHeader('Content-Type', 'application/json; charset=utf-8');
-          res.end(JSON.stringify({ error: 'JSON inválido.' }));
+          res.end(JSON.stringify({ error: 'JSON invÃ¡lido.' }));
           return;
         }
       }
@@ -54,7 +55,7 @@ function createApiMiddleware() {
       const handler = module.default;
 
       if (typeof handler !== 'function') {
-        throw new Error('Manipulador da API inválido.');
+        throw new Error('Manipulador da API invÃ¡lido.');
       }
 
       const apiRes = Object.assign(res, {
